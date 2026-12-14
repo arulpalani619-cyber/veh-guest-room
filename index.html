@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>VEH DTLS · Guest Rooms, Manpower &amp; Stn Offrs</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --conf-bg: #ecfdf5;
+      --conf-bd: #a7f3d0;
+      --conf-tx: #065f46;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+      --amber-tx: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 580px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .hdr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0; }
+    h1 { font-size: 20px; margin: 2px 0 4px; line-height: 1.25; }
+    .sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .btn-print {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .nav-tab {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-tab .cnt { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .nav-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .nav-tab.active .cnt { color: #dbeafe; }
+
+    .grand-box {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(29,78,216,0.25);
+    }
+    .grand-lbl { font-size: 12px; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.05em; }
+    .grand-num { font-size: 26px; font-weight: 800; margin: 4px 0 10px; }
+    .grand-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grand-pill {
+      background: rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .grand-pill .v { font-size: 17px; font-weight: 800; }
+    .grand-pill .k { font-size: 11px; opacity: 0.9; }
+
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .cat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cat-title { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .cat-open { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 4px 10px; border-radius: 999px; }
+    .cat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .cat-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .mini-stat { border-radius: 10px; padding: 7px 6px; text-align: center; border: 1px solid var(--border); background: #f9fafb; }
+    .mini-stat.conf { background: var(--conf-bg); border-color: var(--conf-bd); color: var(--conf-tx); }
+    .mini-stat.amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-tx); }
+    .mini-stat .ml { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.85; }
+    .mini-stat .mv { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .mini-stat .ms { font-size: 11px; opacity: 0.85; }
+
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 9px 6px; text-align: center; background: #f9fafb; }
+    .kpi.conf { background: var(--conf-bg); border-color: var(--conf-bd); color: var(--conf-tx); }
+    .kpi.amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-tx); }
+    .kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; opacity: 0.85; }
+    .kpi-val { font-size: 19px; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+    .search {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--primary); }
+
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .sno { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .name { font-size: 16px; font-weight: 800; margin-top: 1px; }
+    .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.conf { background: var(--conf-bg); color: var(--conf-tx); border: 1px solid var(--conf-bd); }
+    .badge.blue { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
+    .badge.amber { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pill .num { background: #1d4ed8; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 12px; }
+    .phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-decoration: none;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+    .travel {
+      margin-top: 10px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+    .room-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .room-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .room-row:first-child { padding-top: 0; }
+    .lbl-muted { font-weight: 700; color: var(--muted); }
+    @media print {
+      body { background: #ffffff; }
+      .no-print { display: none !important; }
+      .card, .cat-card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="hdr-top">
+        <div>
+          <p class="eyebrow">Diamond Jubilee · 05–08 Jan 2027</p>
+          <h1>VEH DTLS</h1>
+          <p class="sub">Updated: <span id="updatedAtText">14 Dec 2026, 12:59 PM</span></p>
+        </div>
+        <div class="no-print" style="display:flex;gap:6px;flex-shrink:0;">
+          <button id="refreshBtn" class="btn-print" type="button" onclick="refreshLatestData(true)">Refresh</button>
+          <button class="btn-print" type="button" onclick="window.print()">Print / PDF</button>
+        </div>
+      </div>
+      <div id="navTabs" class="nav-tabs no-print"></div>
+    </div>
+
+    <div id="appBody"></div>
+  </div>
+
+  <script>
+    let DATA = {"updatedAt":"14 Dec 2026, 12:59 PM","vehicle":{"title":"DETAILS OF DJ VEH","unitCount":22,"totalVeh":36,"summaryNote":"(03 x Army Bus \u0026 33 X Lt Veh)","units":[{"sno":"1","unit":"286 MED REGT","items":[{"type":"Safari","count":1}],"totalVeh":1,"dvr":"1234567896","jco":"8899440289","hav":"","remarks":""},{"sno":"2","unit":"40 R\u0026O FLIGHT","items":[{"type":"Gurkha/ Scorpio","count":1}],"totalVeh":1,"dvr":"","jco":"9398270067","hav":"","remarks":""},{"sno":"3","unit":"15 GARH RIF","items":[{"type":"Safari","count":1},{"type":"M/Gypsy","count":1}],"totalVeh":2,"dvr":"","jco":"8899936550","hav":"","remarks":""},{"sno":"4","unit":"100 MTN BDE","items":[{"type":"Gurkha","count":1}],"totalVeh":1,"dvr":"","jco":"8294114403","hav":"","remarks":""},{"sno":"5","unit":"27 DOU","items":[{"type":"M/Gypsy","count":1}],"totalVeh":1,"dvr":"","jco":"8054244824","hav":"","remarks":""},{"sno":"6","unit":"21 KUMAON","items":[{"type":"Army Bus","count":2},{"type":"Lt Veh","count":1}],"totalVeh":3,"dvr":"","jco":"7049492882","hav":"","remarks":""},{"sno":"7","unit":"15 JAK RIF","items":[{"type":"Jimny","count":1},{"type":"Scorpio","count":1}],"totalVeh":2,"dvr":"","jco":"8544762149","hav":"","remarks":""},{"sno":"8","unit":"4 MARATHA LI","items":[{"type":"Lt Veh","count":1}],"totalVeh":1,"dvr":"","jco":"9401474188","hav":"","remarks":""},{"sno":"9","unit":"1 MECH","items":[{"type":"Safari","count":1},{"type":"M/Gypsy","count":1}],"totalVeh":2,"dvr":"","jco":"9995858104","hav":"9989366641","remarks":""},{"sno":"10","unit":"9 JAK LI","items":[{"type":"M/Gypsy","count":1}],"totalVeh":1,"dvr":"","jco":"9797542792","hav":"","remarks":""},{"sno":"11","unit":"20 MAHAR","items":[{"type":"Scorpio","count":1},{"type":"M/Gypsy","count":1}],"totalVeh":2,"dvr":"","jco":"9149487522","hav":"","remarks":""},{"sno":"12","unit":"7 SIKH LI","items":[{"type":"Safari","count":1}],"totalVeh":1,"dvr":"","jco":"9957605724","hav":"7685927722","remarks":""},{"sno":"13","unit":"6/11 GR","items":[{"type":"Safari","count":1},{"type":"Jimny","count":1}],"totalVeh":2,"dvr":"","jco":"6364382151","hav":"","remarks":""},{"sno":"14","unit":"209 AVNS","items":[{"type":"Lt Veh","count":2}],"totalVeh":2,"dvr":"","jco":"7986272756","hav":"","remarks":""},{"sno":"15","unit":"659 AAU","items":[{"type":"Scorpio","count":1},{"type":"M/Gypsy","count":1}],"totalVeh":2,"dvr":"","jco":"9541331517","hav":"","remarks":""},{"sno":"16","unit":"2 ASSAM","items":[{"type":"Scorpio","count":1}],"totalVeh":1,"dvr":"","jco":"","hav":"","remarks":""},{"sno":"17","unit":"18 MADRAS","items":[{"type":"Scorpio","count":1},{"type":"M/Gypsy","count":1}],"totalVeh":2,"dvr":"","jco":"8899337649","hav":"","remarks":""},{"sno":"18","unit":"78 FD REGT","items":[{"type":"Safari/Scorpio","count":1},{"type":"M/Gypsy","count":1}],"totalVeh":2,"dvr":"","jco":"8899945841","hav":"","remarks":""},{"sno":"19","unit":"65 ARMD REGT","items":[{"type":"Safari","count":1},{"type":"Scorpio","count":1}],"totalVeh":2,"dvr":"","jco":"9596490065","hav":"7691028268","remarks":""},{"sno":"20","unit":"5 ENGR","items":[{"type":"Lt Veh","count":2}],"totalVeh":2,"dvr":"","jco":"8688083481","hav":"7528037752","remarks":""},{"sno":"21","unit":"23 SIKH","items":[{"type":"Bus","count":1},{"type":"Lt Veh","count":1}],"totalVeh":2,"dvr":"","jco":"8847260727","hav":"","remarks":""},{"sno":"22","unit":"ARO, Siliguri","items":[{"type":"Lt Veh","count":1}],"totalVeh":1,"dvr":"","jco":"","hav":"","remarks":""}]},"offrsRoom":{"title":"OFFICERS GUEST ROOM DETAILS OF DIAMOND JUBILEE 2027","unitCount":10,"totalRooms":24,"units":[{"sno":"1","unit":"MES IB ( 03)","phones":"8899021836","rooms":[{"name":"VIP - 02","floor":"1st Floor","rent":"655/-","remarks":""},{"name":"G - 2","floor":"Ground Floor","rent":"455/-","remarks":""},{"name":"F - 2","floor":"1st Floor","rent":"455/-","remarks":""}],"roomCount":3},{"sno":"2","unit":"MES OFFRS MESS (04)","phones":"8899021836","rooms":[{"name":"Bengdubi","floor":"1st Floor","rent":"1000/-","remarks":""},{"name":"Tenga","floor":"Ground Floor","rent":"800/-","remarks":""},{"name":"Bennaguri","floor":"Ground Floor","rent":"800/-","remarks":""},{"name":"Tezpur","floor":"1st Floor","rent":"800/-","remarks":""}],"roomCount":4},{"sno":"3","unit":"100 Mtn BDE (05)","phones":"9063393147","rooms":[{"name":"Teesta (VIP)","floor":"Ground Floor","rent":"1400/-","remarks":""},{"name":"Kongjakma","floor":"1st Floor","rent":"950/-","remarks":""},{"name":"Khungyamila","floor":"1st Floor","rent":"950/-","remarks":""},{"name":"Bahunri","floor":"1st Floor","rent":"950/-","remarks":""},{"name":"Gazelle","floor":"1st Floor","rent":"950/-","remarks":""}],"roomCount":5},{"sno":"4","unit":"15 GARH (01)","phones":"7830097645","rooms":[{"name":"Yamnotri","floor":"1st Floor","rent":"1000/-","remarks":""}],"roomCount":1},{"sno":"5","unit":"40 I R \u0026 O (01)","phones":"7866887987","rooms":[{"name":"Cheetal","floor":"Ground Floor","rent":"400/-","remarks":""}],"roomCount":1},{"sno":"6","unit":"27 Mtn DOU (01)","phones":"9878367056","rooms":[{"name":"Airawat","floor":"Ground Floor","rent":"1200/-","remarks":""}],"roomCount":1},{"sno":"7","unit":"209 Army AVN Sqn (02)","phones":"8887001453 / 9531731878","rooms":[{"name":"Room 1","floor":"Ground Floor","rent":"","remarks":""},{"name":"Room 2","floor":"Ground Floor","rent":"","remarks":""}],"roomCount":2},{"sno":"8","unit":"286 Med Regt (02)","phones":"9440265481","rooms":[{"name":"Guest No - 02","floor":"Ground Floor","rent":"","remarks":""},{"name":"Guest No - 03","floor":"1st Floor","rent":"","remarks":""}],"roomCount":2},{"sno":"9","unit":"659 AAU (02)","phones":"","rooms":[{"name":"Guest No - 01","floor":"","rent":"","remarks":""},{"name":"Guest No - 02","floor":"","rent":"","remarks":""}],"roomCount":2},{"sno":"10","unit":"65 Armd Regt (03)","phones":"","rooms":[{"name":"Guest No - 01","floor":"","rent":"","remarks":""},{"name":"Guest No - 02","floor":"","rent":"","remarks":""},{"name":"Guest No - 03","floor":"","rent":"","remarks":""}],"roomCount":3}]},"jcoOrRoom":{"title":"JCOs \u0026 OR GUEST ROOM DETAILS OF DIAMOND JUBILEE 2027","unitCount":6,"totalJcos":14,"totalOr":44,"totalRooms":58,"units":[{"sno":"1","unit":"26 MADRAS","jcos":4,"or":18,"total":22,"remarks":""},{"sno":"2","unit":"STATE GUEST HOUSE","jcos":8,"or":0,"total":8,"remarks":""},{"sno":"3","unit":"15 GARH RIF","jcos":0,"or":8,"total":8,"remarks":""},{"sno":"4","unit":"ARO, SILIGURI","jcos":2,"or":3,"total":5,"remarks":""},{"sno":"5","unit":"65 ARMD REGT","jcos":0,"or":10,"total":10,"remarks":""},{"sno":"6","unit":"286 MED REGT","jcos":0,"or":5,"total":5,"remarks":""}]},"manpower":{"title":"DETAILS OF DJ MANPOWER","unitCount":18,"totalSteward":16,"stewardNote":"(11 x STEWARD \u0026 05 x GD WAITER)","totalChef":12,"chefNote":"(04 x CHEF MESS \u0026 08 x CHEF COM)","totalPers":28,"units":[{"sno":"1","unit":"286 MED REGT","steward":1,"stewardNote":"(GD)","chef":1,"chefNote":"","total":2,"remarks":""},{"sno":"2","unit":"40 R\u0026O FLIGHT","steward":1,"stewardNote":"","chef":0,"chefNote":"","total":1,"remarks":""},{"sno":"3","unit":"15 GARH RIF","steward":1,"stewardNote":"","chef":1,"chefNote":"(CHEF MESS)","total":2,"remarks":""},{"sno":"4","unit":"100 MTN BDE","steward":0,"stewardNote":"","chef":0,"chefNote":"","total":0,"remarks":""},{"sno":"5","unit":"27 DOU","steward":0,"stewardNote":"","chef":0,"chefNote":"","total":0,"remarks":""},{"sno":"6","unit":"21 KUMAON","steward":1,"stewardNote":"","chef":1,"chefNote":"(CHEF MESS)","total":2,"remarks":""},{"sno":"7","unit":"15 JAK RIF","steward":1,"stewardNote":"","chef":1,"chefNote":"(CHEF MESS)","total":2,"remarks":""},{"sno":"8","unit":"4 MARATHA LI","steward":1,"stewardNote":"","chef":1,"chefNote":"","total":2,"remarks":""},{"sno":"9","unit":"1 MECH","steward":1,"stewardNote":"","chef":1,"chefNote":"(CHEF MESS)","total":2,"remarks":""},{"sno":"10","unit":"9 JAK LI","steward":1,"stewardNote":"","chef":1,"chefNote":"","total":2,"remarks":""},{"sno":"11","unit":"20 MAHAR","steward":1,"stewardNote":"","chef":1,"chefNote":"","total":2,"remarks":""},{"sno":"12","unit":"6 SIKH LI","steward":0,"stewardNote":"","chef":1,"chefNote":"","total":1,"remarks":""},{"sno":"13","unit":"6/11 GR","steward":1,"stewardNote":"(GD)","chef":1,"chefNote":"","total":2,"remarks":""},{"sno":"14","unit":"209 AVN","steward":0,"stewardNote":"","chef":0,"chefNote":"","total":0,"remarks":""},{"sno":"15","unit":"659 AAU","steward":1,"stewardNote":"","chef":0,"chefNote":"","total":1,"remarks":""},{"sno":"16","unit":"2 ASSAM","steward":1,"stewardNote":"(GD)","chef":1,"chefNote":"","total":2,"remarks":""},{"sno":"17","unit":"18 MADRAS","steward":2,"stewardNote":"","chef":1,"chefNote":"","total":3,"remarks":""},{"sno":"18","unit":"78 FD REGT","steward":2,"stewardNote":"(GD)","chef":0,"chefNote":"","total":2,"remarks":""}]},"stnOffrs":{"title":"LIST OF STN OFFRS","count":73,"officers":[{"sno":"1","unit":"1 MECH","name":"COL ANKIT PAYAL","appt":"CO","place":"YANGIDI","remarks":""},{"sno":"2","unit":"20 MECH","name":"COL LIBIN B KOOTTUNGAL","appt":"CO","place":"NAMNASA, / LACHUNG","remarks":""},{"sno":"3","unit":"7033 EME","name":"COL ANKUR TYAGI","appt":"CO","place":"SUKHNA","remarks":""},{"sno":"4","unit":"5033 ASC BN","name":"COL EUTHICA","appt":"CO","place":"SUKHNA","remarks":""},{"sno":"5","unit":"12 PARA SF","name":"COL MANEET KUMAR PANT, SM","appt":"CO","place":"SUKHNA","remarks":""},{"sno":"6","unit":"5 ENGR","name":"COL RAHUL SINGH","appt":"CO","place":"SUKHNA","remarks":""},{"sno":"7","unit":"2 ASSAM","name":"COL RP SINGH","appt":"CO","place":"BENGDUBI","remarks":""},{"sno":"8","unit":"21 KUMAON","name":"COL NAVIN NIROLA, SC","appt":"CO","place":"LANKA","remarks":""},{"sno":"9","unit":"19 KUMAON","name":"COL H SEIMINLEN","appt":"CO","place":"LACHUNG","remarks":""},{"sno":"10","unit":"20 MAHAR","name":"COL PRAFULLA TYAGI","appt":"CO","place":"BENGDUBI","remarks":""},{"sno":"11","unit":"6 SIKH LI","name":"COL AKHILESH CHAUHAN","appt":"CO","place":"BINNAGURI","remarks":""},{"sno":"12","unit":"5/9 GR","name":"COL BASU BHOJ","appt":"CO","place":"BENGDUBI","remarks":""},{"sno":"13","unit":"9 JAK LI","name":"COL ANIKET SHARMA","appt":"CO","place":"BINNAGURI","remarks":""},{"sno":"14","unit":"5 RAJ RIF","name":"COL SACHIN KUMAR","appt":"CO","place":"BINNAGURI","remarks":""},{"sno":"15","unit":"6/11 GR","name":"COL JAPENDER PAL SINGH","appt":"CO","place":"TANJE, 63 BDE","remarks":""},{"sno":"16","unit":"20 BHAIRAVA","name":"LT COL DHEERAJ RANJIT NIMBALKAR","appt":"CO","place":"SUKHNA","remarks":""},{"sno":"17","unit":"78 MED REGT","name":"COL ARVIND AVINASH","appt":"CO","place":"BAKRAKOT","remarks":""},{"sno":"18","unit":"15 RAJ RIF","name":"COL JATIN SHARMA","appt":"CO","place":"112 RUDRA, / LATOK","remarks":""},{"sno":"19","unit":"17 RAJ RIF","name":"COL JAGDEEP KUMAR VASHIST","appt":"CO","place":"HASIMARA","remarks":""},{"sno":"20","unit":"15 JAK RIF","name":"COL MADHAV KRISHNA","appt":"CO","place":"HASIMARA","remarks":""},{"sno":"21","unit":"15 GARH","name":"COL SAURABH THAKUR","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"22","unit":"23 SIKH","name":"COL DEEPAK KUMAR MULIA","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"23","unit":"659 ARMY AVN","name":"COL CHANDAN KUMAR","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"24","unit":"209 ARMY AVN","name":"COL VARUN SHARMA","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"25","unit":"286 MED REGT","name":"COL SIDDHARTH KUMAR NAYAK, SM","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"26","unit":"65 ARMD REGT","name":"COL DINESH POONIA","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"27","unit":"427 FD HOSP","name":"COL SHALENDRA SINGH","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"28","unit":"40(I) R \u0026 O FLT","name":"LT COL AKASHDEEP SHARMA","appt":"OC","place":"SEVOKE RD","remarks":""},{"sno":"29","unit":"27 MTN DOU","name":"COL PRIYANK CHOUDHARY","appt":"CO","place":"SEVOKE RD","remarks":""},{"sno":"30","unit":"527 ASC BN","name":"LT COL BP SINGH","appt":"OC, A COY","place":"SEVOKE RD","remarks":""},{"sno":"31","unit":"272 FD WKSP","name":"LT COL PAVAN KV","appt":"OC","place":"SEVOKE RD","remarks":""},{"sno":"32","unit":"247 FD WKSP","name":"LT COL N SREENATH","appt":"OC","place":"SEVOKE RD","remarks":""},{"sno":"33","unit":"CE SILIGURI","name":"IDSE AK PANDEY","appt":"CE","place":"SILIGURI","remarks":""},{"sno":"34","unit":"ARO, SILIGURI","name":"COL SURESH KUMAR","appt":"OC","place":"SILIGURI","remarks":""},{"sno":"35","unit":"STN HQ SEVOKE RD","name":"LT COL SIDDHARTH","appt":"ADM COMDT,","place":"SEVOKE RD","remarks":""},{"sno":"36","unit":"","name":"ABHIJEET GHOSH","appt":"SSO","place":"SEVOKE RD","remarks":""},{"sno":"37","unit":"ACE, SILIGURI","name":"COL ATUL KUMAR","appt":"ACE","place":"SEVOKE RD","remarks":""},{"sno":"38","unit":"BSO, / SEVOKE RD","name":"MAJ ALOK KUMAR","appt":"JE","place":"SEVOKE RD","remarks":""},{"sno":"39","unit":"33 CORPS","name":"","appt":"","place":"","remarks":""},{"sno":"40","unit":"841 RKT","name":"","appt":"","place":"","remarks":""},{"sno":"41","unit":"135 SATTA","name":"","appt":"","place":"","remarks":""},{"sno":"42","unit":"RVC Veterinary Fd Hosp","name":"","appt":"","place":"","remarks":""},{"sno":"43","unit":"HQ 100 MTN BDE","name":"BRIG MUKESH SHARMA","appt":"CDR","place":"SEVOKE RD","remarks":""},{"sno":"44","unit":"HQ 100 MTN BDE","name":"COL A THAKUR","appt":"DY CDR","place":"SEVOKE RD","remarks":""},{"sno":"45","unit":"HQ 100 MTN BDE","name":"LT COL PK SINGH","appt":"AAG","place":"SEVOKE RD","remarks":""},{"sno":"46","unit":"HQ 100 MTN BDE","name":"LT COL T SHIVAJI MORE","appt":"AQMG","place":"SEVOKE RD","remarks":""},{"sno":"47","unit":"HQ 100 MTN BDE","name":"LT COL KUNAL VERMA","appt":"GSO 1(OPS)","place":"SEVOKE RD","remarks":""},{"sno":"48","unit":"HQ 100 MTN BDE","name":"MAJ S D S JASWAL","appt":"GSO 2(INT)","place":"SEVOKE RD","remarks":""},{"sno":"49","unit":"HQ 100 MTN BDE","name":"LT COL KARANVIR SAHADRA","appt":"OC, CAMP","place":"SEVOKE RD","remarks":""},{"sno":"50","unit":"HQ 100 MTN BDE","name":"MAJ PRADEEP ATTARI","appt":"OC, SIG COY","place":"SEVOKE RD","remarks":""},{"sno":"51","unit":"HQ 100 MTN BDE","name":"COL CHHATRA BAHADUR RAI","appt":"DQMG","place":"SEVOKE RD","remarks":""},{"sno":"52","unit":"HQ 27 MTN DIV","name":"MAJ GEN RAJESH MISRA","appt":"GOC","place":"KALIMPONG","remarks":""},{"sno":"53","unit":"HQ 27 MTN DIV","name":"BRIG N KUMAR","appt":"DY GOC","place":"KALIMPONG","remarks":""},{"sno":"54","unit":"HQ 27 MTN DIV","name":"COL AK DEVRANI","appt":"COL GS(SD\u0026WE)","place":"KALIMPONG","remarks":""},{"sno":"55","unit":"HQ 27 MTN DIV","name":"COL PARTH VERMA","appt":"COL GS","place":"KALIMPONG","remarks":""},{"sno":"56","unit":"HQ 27 MTN DIV","name":"COL SANDEEP KUMAR","appt":"COL Q","place":"KALIMPONG","remarks":""},{"sno":"57","unit":"HQ 27 MTN DIV","name":"COL JACOB P M","appt":"COL A","place":"KALIMPONG","remarks":""},{"sno":"58","unit":"HQ 27 MTN DIV","name":"LT COL PARAMJEET SINGH","appt":"SR INTERPRETER","place":"KALIMPONG","remarks":""},{"sno":"59","unit":"HQ 27 MTN DIV","name":"LT COL V K SHARMA","appt":"SR INTERPRETER","place":"KALIMPONG","remarks":""},{"sno":"60","unit":"HQ 27 MTN DIV","name":"LT COL R SINGH","appt":"GSO-1(INFO SYS)","place":"KALIMPONG","remarks":""},{"sno":"61","unit":"HQ 27 MTN DIV","name":"LT COL P CHAUHAN","appt":"EO","place":"KALIMPONG","remarks":""},{"sno":"62","unit":"HQ 27 MTN DIV","name":"LT COL APOORVA KUMAR","appt":"EO","place":"KALIMPONG","remarks":""},{"sno":"63","unit":"HQ 27 MTN DIV","name":"LT COL ROHIT PORWAL","appt":"AAG","place":"KALIMPONG","remarks":""},{"sno":"64","unit":"HQ 27 MTN DIV","name":"LT COL AMITH SINGH","appt":"AAG","place":"KALIMPONG","remarks":""},{"sno":"65","unit":"HQ 27 MTN DIV","name":"LT COL S KUMAR YADAV","appt":"STAFF OFFR","place":"KALIMPONG","remarks":""},{"sno":"66","unit":"HQ 27 MTN DIV","name":"LT COL S S SAVANT","appt":"SO-1(EDN)","place":"KALIMPONG","remarks":""},{"sno":"67","unit":"HQ 27 MTN DIV","name":"LT COL HC SINGH","appt":"GSO-1(INT)","place":"KALIMPONG","remarks":""},{"sno":"68","unit":"HQ 27 MTN DIV","name":"LT COL M PANICKER","appt":"2IC","place":"KALIMPONG","remarks":""},{"sno":"69","unit":"HQ 27 MTN DIV","name":"LT COL J TYAGI","appt":"OC CAMP","place":"KALIMPONG","remarks":""},{"sno":"70","unit":"HQ 27 MTN DIV","name":"MAJ S K SINGH","appt":"GSO-1(OPS)","place":"KALIMPONG","remarks":""},{"sno":"71","unit":"HQ 27 MTN DIV","name":"MAJ DEEPAK TYAGI","appt":"AQMG","place":"KALIMPONG","remarks":""},{"sno":"72","unit":"HQ 27 MTN DIV","name":"LT AGRIM SHARMA","appt":"AAG (LEGAL)","place":"KALIMPONG","remarks":""},{"sno":"73","unit":"CWE","name":"COL ARMIT SINGH","appt":"CO, CWE","place":"","remarks":""}]}};
+    let currentView = "SUMMARY";
+    let searchQuery = "";
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function openView(viewId, fromPop) {
+      if (!fromPop) {
+        if (viewId === "SUMMARY") {
+          if (currentView !== "SUMMARY" && history.state && history.state.view && history.state.view !== "SUMMARY") {
+            history.back();
+            return;
+          }
+          history.replaceState({ view: "SUMMARY" }, "", "#SUMMARY");
+        } else if (currentView === "SUMMARY") {
+          history.pushState({ view: viewId }, "", "#" + viewId);
+        } else {
+          history.replaceState({ view: viewId }, "", "#" + viewId);
+        }
+      }
+      currentView = viewId;
+      searchQuery = "";
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function onSearch(val) {
+      searchQuery = val;
+      if (currentView === "VEHICLE") renderVehicleBody();
+      else if (currentView === "OFFRS_ROOM") renderOffrsRoomBody();
+      else if (currentView === "JCO_OR_ROOM") renderJcoOrRoomBody();
+      else if (currentView === "MANPOWER") renderManpowerBody();
+      else if (currentView === "STN_OFFRS") renderStnOffrsBody();
+    }
+
+    function renderNavTabs() {
+      const tabs = [
+        { id: "SUMMARY", label: "SUMMARY", sub: "All 5 Sheets", show: true },
+        { id: "VEHICLE", label: "VEHICLES", sub: DATA.vehicle ? (DATA.vehicle.totalVeh + " Veh") : "0", show: !!DATA.vehicle },
+        { id: "OFFRS_ROOM", label: "OFFRS ROOM", sub: DATA.offrsRoom ? (DATA.offrsRoom.totalRooms + " Rooms") : "0", show: !!DATA.offrsRoom },
+        { id: "JCO_OR_ROOM", label: "JCO/OR ROOM", sub: DATA.jcoOrRoom ? (DATA.jcoOrRoom.totalRooms + " Rooms") : "0", show: !!DATA.jcoOrRoom },
+        { id: "MANPOWER", label: "MAN POWER", sub: DATA.manpower ? (DATA.manpower.totalPers + " Pers") : "0", show: !!DATA.manpower },
+        { id: "STN_OFFRS", label: "STN OFFRS", sub: DATA.stnOffrs ? (DATA.stnOffrs.count + " Offrs") : "0", show: !!DATA.stnOffrs }
+      ].filter(t => t.show);
+
+      document.getElementById("navTabs").innerHTML = tabs.map(t => `
+        <button class="nav-tab ${currentView === t.id ? 'active' : ''}" type="button" onclick="openView('${t.id}')">
+          ${esc(t.label)} <span class="cnt">${esc(t.sub)}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderHome() {
+      const v = DATA.vehicle;
+      const o = DATA.offrsRoom;
+      const j = DATA.jcoOrRoom;
+      const m = DATA.manpower;
+      const s = DATA.stnOffrs;
+      const totalRooms = (o ? o.totalRooms : 0) + (j ? j.totalRooms : 0);
+
+      let html = `
+        <div class="grand-box">
+          <div class="grand-lbl">VEHICLES · GUEST ROOMS · MANPOWER · STN OFFRS</div>
+          <div class="grand-num">${v ? v.totalVeh : 0} Vehicles · ${totalRooms} Rooms</div>
+          <div class="grand-grid">
+            <div class="grand-pill"><div class="v">${v ? v.totalVeh : 0} Veh</div><div class="k">${v ? v.unitCount : 0} Units</div></div>
+            <div class="grand-pill"><div class="v">${o ? o.totalRooms : 0} + ${j ? j.totalRooms : 0}</div><div class="k">Offrs + JCO/OR Rooms</div></div>
+            <div class="grand-pill"><div class="v">${m ? m.totalPers : 0} Pers</div><div class="k">${m ? m.totalSteward : 0} Steward · ${m ? m.totalChef : 0} Chef</div></div>
+            <div class="grand-pill"><div class="v">${s ? s.count : 0} Offrs</div><div class="k">Station Officers</div></div>
+          </div>
+        </div>
+      `;
+
+      if (v) {
+        html += `
+          <div class="cat-card" onclick="openView('VEHICLE')">
+            <div class="cat-top">
+              <div class="cat-title">VEHICLE DETAILS</div>
+              <span class="cat-open">Open List →</span>
+            </div>
+            <div class="cat-sub">${esc(v.title)}${v.summaryNote ? " · " + esc(v.summaryNote) : ""}</div>
+            <div class="cat-stats" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="mini-stat"><div class="ml">Units</div><div class="mv">${v.unitCount}</div></div>
+              <div class="mini-stat conf"><div class="ml">Total Vehicles</div><div class="mv">${v.totalVeh}</div></div>
+            </div>
+          </div>`;
+      }
+
+      if (o) {
+        html += `
+          <div class="cat-card" onclick="openView('OFFRS_ROOM')">
+            <div class="cat-top">
+              <div class="cat-title">OFFRS GUEST ROOMS</div>
+              <span class="cat-open">Open List →</span>
+            </div>
+            <div class="cat-sub">${esc(o.title)}</div>
+            <div class="cat-stats" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="mini-stat"><div class="ml">Locations / Units</div><div class="mv">${o.unitCount}</div></div>
+              <div class="mini-stat conf"><div class="ml">Total Rooms</div><div class="mv">${o.totalRooms}</div></div>
+            </div>
+          </div>`;
+      }
+
+      if (j) {
+        html += `
+          <div class="cat-card" onclick="openView('JCO_OR_ROOM')">
+            <div class="cat-top">
+              <div class="cat-title">JCO &amp; OR GUEST ROOMS</div>
+              <span class="cat-open">Open List →</span>
+            </div>
+            <div class="cat-sub">${esc(j.title)}</div>
+            <div class="cat-stats">
+              <div class="mini-stat"><div class="ml">JCOs</div><div class="mv">${j.totalJcos}</div></div>
+              <div class="mini-stat"><div class="ml">OR</div><div class="mv">${j.totalOr}</div></div>
+              <div class="mini-stat conf"><div class="ml">Total Rooms</div><div class="mv">${j.totalRooms}</div></div>
+            </div>
+          </div>`;
+      }
+
+      if (m) {
+        html += `
+          <div class="cat-card" onclick="openView('MANPOWER')">
+            <div class="cat-top">
+              <div class="cat-title">MAN POWER</div>
+              <span class="cat-open">Open List →</span>
+            </div>
+            <div class="cat-sub">${esc(m.title)}</div>
+            <div class="cat-stats">
+              <div class="mini-stat"><div class="ml">Steward</div><div class="mv">${m.totalSteward}</div></div>
+              <div class="mini-stat"><div class="ml">Chef</div><div class="mv">${m.totalChef}</div></div>
+              <div class="mini-stat conf"><div class="ml">Total</div><div class="mv">${m.totalPers}</div></div>
+            </div>
+          </div>`;
+      }
+
+      if (s) {
+        html += `
+          <div class="cat-card" onclick="openView('STN_OFFRS')">
+            <div class="cat-top">
+              <div class="cat-title">STATION OFFICERS</div>
+              <span class="cat-open">Open List →</span>
+            </div>
+            <div class="cat-sub">${esc(s.title)}</div>
+            <div class="cat-stats" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="mini-stat conf"><div class="ml">Total Officers</div><div class="mv">${s.count}</div></div>
+              <div class="mini-stat"><div class="ml">Tap to Search</div><div class="mv">Name / Unit</div></div>
+            </div>
+          </div>`;
+      }
+
+      document.getElementById("appBody").innerHTML = html;
+    }
+
+    function phonesHtml(label, numStr) {
+      if (!numStr) return "";
+      const pills = numStr.split("/").map(x => x.trim()).filter(Boolean)
+        .map(n => `<a class="phone" href="tel:${esc(n.replace(/[^\d+]/g,''))}">📞 ${esc(n)}</a>`).join("");
+      if (!pills) return "";
+      return `<div style="margin-top:6px;"><span style="font-size:12px;font-weight:700;color:var(--muted);margin-right:6px;">${esc(label)}:</span>${pills}</div>`;
+    }
+
+    function viewHeaderCard(tag, title, kpisHtml, placeholder) {
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="font-size:13px;font-weight:800;color:var(--primary);">${esc(tag)} · ${esc(title)}</div>
+            <button type="button" class="no-print" onclick="openView('SUMMARY')" style="border:1px solid var(--border);background:#f9fafb;color:var(--text);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">← Home</button>
+          </div>
+          ${kpisHtml}
+        </div>
+        <div class="card no-print">
+          <input id="q" class="search" type="search" placeholder="${esc(placeholder)}" oninput="onSearch(this.value)" />
+        </div>`;
+    }
+
+    function renderVehicleShell() {
+      const v = DATA.vehicle;
+      const kpis = `
+        <div class="kpis" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="kpi"><div class="kpi-lbl">Units</div><div class="kpi-val">${v.unitCount}</div><div class="kpi-sub">Total Units</div></div>
+          <div class="kpi conf"><div class="kpi-lbl">Total Vehicles</div><div class="kpi-val">${v.totalVeh} Veh</div><div class="kpi-sub">${esc(v.summaryNote || "")}</div></div>
+        </div>`;
+      document.getElementById("appBody").innerHTML =
+        viewHeaderCard("VEHICLE", v.title, kpis, "Search unit, vehicle (Safari, Scorpio, Gypsy, Bus), mobile...") +
+        `<div id="listBody"></div>`;
+      renderVehicleBody();
+    }
+
+    function renderVehicleBody() {
+      const v = DATA.vehicle;
+      const q = searchQuery.trim().toLowerCase();
+      const rows = v.units.filter(u => {
+        if (!q) return true;
+        const vehText = (u.items || []).map(i => i.type).join(" ");
+        return [u.sno, u.unit, vehText, u.dvr, u.jco, u.hav, u.remarks].join(" ").toLowerCase().includes(q);
+      });
+      const el = document.getElementById("listBody");
+      if (!rows.length) { el.innerHTML = `<div class="card" style="text-align:center;color:#6b7280;">No matching units or vehicles found.</div>`; return; }
+      el.innerHTML = rows.map(u => `
+        <div class="card">
+          <div class="row-top">
+            <div><div class="sno">S.No #${esc(u.sno)}</div><div class="name">${esc(u.unit)}</div></div>
+            <span class="badge conf">${u.totalVeh} Veh</span>
+          </div>
+          <div class="pill-row">${(u.items || []).map(it => `<span class="pill">${esc(it.type || "Veh")} <span class="num">${it.count}</span></span>`).join("")}</div>
+          <div class="travel">
+            ${phonesHtml("DVR", u.dvr)}
+            ${phonesHtml("Unit MT JCO", u.jco)}
+            ${phonesHtml("Unit MT Hav", u.hav)}
+            ${(!u.dvr && !u.jco && !u.hav) ? `<div style="color:var(--muted);font-size:12px;">No contact numbers entered</div>` : ""}
+            ${u.remarks ? `<div style="margin-top:6px;"><span class="lbl-muted">Remarks:</span> ${esc(u.remarks)}</div>` : ""}
+          </div>
+        </div>`).join("");
+    }
+
+    function renderOffrsRoomShell() {
+      const o = DATA.offrsRoom;
+      const kpis = `
+        <div class="kpis" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="kpi"><div class="kpi-lbl">Units / Places</div><div class="kpi-val">${o.unitCount}</div></div>
+          <div class="kpi conf"><div class="kpi-lbl">Total Guest Rooms</div><div class="kpi-val">${o.totalRooms}</div></div>
+        </div>`;
+      document.getElementById("appBody").innerHTML =
+        viewHeaderCard("OFFRS G ROOM", o.title, kpis, "Search unit, room name, floor, rent, mobile...") +
+        `<div id="listBody"></div>`;
+      renderOffrsRoomBody();
+    }
+
+    function renderOffrsRoomBody() {
+      const o = DATA.offrsRoom;
+      const q = searchQuery.trim().toLowerCase();
+      const rows = o.units.filter(u => {
+        if (!q) return true;
+        const rmText = (u.rooms || []).map(r => [r.name, r.floor, r.rent, r.remarks].join(" ")).join(" ");
+        return [u.sno, u.unit, u.phones, rmText].join(" ").toLowerCase().includes(q);
+      });
+      const el = document.getElementById("listBody");
+      if (!rows.length) { el.innerHTML = `<div class="card" style="text-align:center;color:#6b7280;">No matching guest rooms found.</div>`; return; }
+      el.innerHTML = rows.map(u => `
+        <div class="card">
+          <div class="row-top">
+            <div><div class="sno">S.No #${esc(u.sno)}</div><div class="name">${esc(u.unit)}</div></div>
+            <span class="badge conf">${u.roomCount} ${u.roomCount === 1 ? 'Room' : 'Rooms'}</span>
+          </div>
+          ${phonesHtml("Contact", u.phones)}
+          <div class="travel">
+            ${(u.rooms || []).map(r => `
+              <div class="room-row">
+                <div>
+                  <div style="font-weight:700;">${esc(r.name)}</div>
+                  ${r.floor ? `<div style="font-size:12px;color:var(--muted);">${esc(r.floor)}</div>` : ""}
+                  ${r.remarks ? `<div style="font-size:12px;color:var(--amber-tx);">${esc(r.remarks)}</div>` : ""}
+                </div>
+                ${r.rent ? `<span class="badge blue">₹ ${esc(r.rent)}</span>` : ""}
+              </div>`).join("")}
+          </div>
+        </div>`).join("");
+    }
+
+    function renderJcoOrRoomShell() {
+      const j = DATA.jcoOrRoom;
+      const kpis = `
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-lbl">JCOs</div><div class="kpi-val">${j.totalJcos}</div></div>
+          <div class="kpi"><div class="kpi-lbl">OR</div><div class="kpi-val">${j.totalOr}</div></div>
+          <div class="kpi conf"><div class="kpi-lbl">Total Rooms</div><div class="kpi-val">${j.totalRooms}</div></div>
+        </div>`;
+      document.getElementById("appBody").innerHTML =
+        viewHeaderCard("JCO & OR G ROOM", j.title, kpis, "Search unit or remarks...") +
+        `<div id="listBody"></div>`;
+      renderJcoOrRoomBody();
+    }
+
+    function renderJcoOrRoomBody() {
+      const j = DATA.jcoOrRoom;
+      const q = searchQuery.trim().toLowerCase();
+      const rows = j.units.filter(u => !q || [u.sno, u.unit, u.remarks].join(" ").toLowerCase().includes(q));
+      const el = document.getElementById("listBody");
+      if (!rows.length) { el.innerHTML = `<div class="card" style="text-align:center;color:#6b7280;">No matching units found.</div>`; return; }
+      el.innerHTML = rows.map(u => `
+        <div class="card">
+          <div class="row-top">
+            <div><div class="sno">Ser No #${esc(u.sno)}</div><div class="name">${esc(u.unit)}</div></div>
+            <span class="badge conf">${u.total} Rooms</span>
+          </div>
+          <div class="pill-row">
+            <span class="pill">JCOs <span class="num">${u.jcos}</span></span>
+            <span class="pill">OR <span class="num">${u.or}</span></span>
+          </div>
+          ${u.remarks ? `<div class="travel"><span class="lbl-muted">Remarks:</span> ${esc(u.remarks)}</div>` : ""}
+        </div>`).join("");
+    }
+
+    function renderManpowerShell() {
+      const m = DATA.manpower;
+      const kpis = `
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-lbl">Steward</div><div class="kpi-val">${m.totalSteward}</div><div class="kpi-sub">${esc(m.stewardNote || "")}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Chef</div><div class="kpi-val">${m.totalChef}</div><div class="kpi-sub">${esc(m.chefNote || "")}</div></div>
+          <div class="kpi conf"><div class="kpi-lbl">Total</div><div class="kpi-val">${m.totalPers}</div><div class="kpi-sub">${m.unitCount} Units</div></div>
+        </div>`;
+      document.getElementById("appBody").innerHTML =
+        viewHeaderCard("MAN POWER", m.title, kpis, "Search unit, steward, chef...") +
+        `<div id="listBody"></div>`;
+      renderManpowerBody();
+    }
+
+    function renderManpowerBody() {
+      const m = DATA.manpower;
+      const q = searchQuery.trim().toLowerCase();
+      const rows = m.units.filter(u => !q || [u.sno, u.unit, u.stewardNote, u.chefNote, u.remarks].join(" ").toLowerCase().includes(q));
+      const el = document.getElementById("listBody");
+      if (!rows.length) { el.innerHTML = `<div class="card" style="text-align:center;color:#6b7280;">No matching units found.</div>`; return; }
+      el.innerHTML = rows.map(u => `
+        <div class="card">
+          <div class="row-top">
+            <div><div class="sno">Ser No #${esc(u.sno)}</div><div class="name">${esc(u.unit)}</div></div>
+            <span class="badge ${u.total > 0 ? 'conf' : 'amber'}">${u.total} Pers</span>
+          </div>
+          <div class="pill-row">
+            <span class="pill">Steward${u.stewardNote ? " " + esc(u.stewardNote) : ""} <span class="num">${u.steward}</span></span>
+            <span class="pill">Chef${u.chefNote ? " " + esc(u.chefNote) : ""} <span class="num">${u.chef}</span></span>
+          </div>
+          ${u.remarks ? `<div class="travel"><span class="lbl-muted">Remarks:</span> ${esc(u.remarks)}</div>` : ""}
+        </div>`).join("");
+    }
+
+    function renderStnOffrsShell() {
+      const s = DATA.stnOffrs;
+      const kpis = `
+        <div class="kpis" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="kpi conf"><div class="kpi-lbl">Total Station Offrs</div><div class="kpi-val">${s.count}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Quick Filter</div><div class="kpi-val" style="font-size:14px;">Name / Unit / Place</div></div>
+        </div>`;
+      document.getElementById("appBody").innerHTML =
+        viewHeaderCard("STN OFFRS", s.title, kpis, "Search name, unit, appt (CO, AAG, GSO...), place...") +
+        `<div id="listBody"></div>`;
+      renderStnOffrsBody();
+    }
+
+    function renderStnOffrsBody() {
+      const s = DATA.stnOffrs;
+      const q = searchQuery.trim().toLowerCase();
+      const rows = s.officers.filter(o => !q || [o.sno, o.unit, o.name, o.appt, o.place, o.remarks].join(" ").toLowerCase().includes(q));
+      const el = document.getElementById("listBody");
+      if (!rows.length) { el.innerHTML = `<div class="card" style="text-align:center;color:#6b7280;">No matching station officers found.</div>`; return; }
+      el.innerHTML = rows.map(o => `
+        <div class="card">
+          <div class="row-top">
+            <div>
+              <div class="sno">S.No #${esc(o.sno)}${o.unit ? " · " + esc(o.unit) : ""}</div>
+              <div class="name">${esc(o.name || o.unit)}</div>
+              ${o.place ? `<div class="meta">📍 ${esc(o.place)}</div>` : ""}
+            </div>
+            ${o.appt ? `<span class="badge blue">${esc(o.appt)}</span>` : ""}
+          </div>
+          ${o.remarks ? `<div class="travel"><span class="lbl-muted">Remarks:</span> ${esc(o.remarks)}</div>` : ""}
+        </div>`).join("");
+    }
+
+    function isValidView(v) {
+      return v === "SUMMARY" ||
+        (v === "VEHICLE" && !!DATA.vehicle) ||
+        (v === "OFFRS_ROOM" && !!DATA.offrsRoom) ||
+        (v === "JCO_OR_ROOM" && !!DATA.jcoOrRoom) ||
+        (v === "MANPOWER" && !!DATA.manpower) ||
+        (v === "STN_OFFRS" && !!DATA.stnOffrs);
+    }
+
+    function renderApp() {
+      renderNavTabs();
+      if (currentView === "SUMMARY") renderHome();
+      else if (currentView === "VEHICLE" && DATA.vehicle) renderVehicleShell();
+      else if (currentView === "OFFRS_ROOM" && DATA.offrsRoom) renderOffrsRoomShell();
+      else if (currentView === "JCO_OR_ROOM" && DATA.jcoOrRoom) renderJcoOrRoomShell();
+      else if (currentView === "MANPOWER" && DATA.manpower) renderManpowerShell();
+      else if (currentView === "STN_OFFRS" && DATA.stnOffrs) renderStnOffrsShell();
+      else renderHome();
+    }
+
+    async function refreshLatestData(manual) {
+      if (location.protocol === "file:") return;
+      const btn = document.getElementById("refreshBtn");
+      if (manual && btn) { btn.disabled = true; btn.textContent = "Checking..."; }
+      try {
+        const res = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const fresh = await res.json();
+        if (!fresh) return;
+        if (JSON.stringify(fresh) !== JSON.stringify(DATA)) {
+          const prevSearch = searchQuery;
+          DATA = fresh;
+          if (!isValidView(currentView)) currentView = "SUMMARY";
+          const tsEl = document.getElementById("updatedAtText");
+          if (tsEl && fresh.updatedAt) tsEl.textContent = fresh.updatedAt;
+          renderApp();
+          searchQuery = prevSearch;
+          const qEl = document.getElementById("q");
+          if (qEl && prevSearch) qEl.value = prevSearch;
+          if (currentView === "VEHICLE") renderVehicleBody();
+          else if (currentView === "OFFRS_ROOM") renderOffrsRoomBody();
+          else if (currentView === "JCO_OR_ROOM") renderJcoOrRoomBody();
+          else if (currentView === "MANPOWER") renderManpowerBody();
+          else if (currentView === "STN_OFFRS") renderStnOffrsBody();
+        }
+      } catch (e) {
+      } finally {
+        if (manual && btn) { btn.disabled = false; btn.textContent = "Refresh"; }
+      }
+    }
+
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden) refreshLatestData(false);
+    });
+
+    window.addEventListener("popstate", function(e) {
+      const target = (e.state && e.state.view) ? e.state.view : (location.hash ? location.hash.slice(1) : "SUMMARY");
+      openView(isValidView(target) ? target : "SUMMARY", true);
+    });
+
+    (function init() {
+      const h = location.hash ? location.hash.slice(1) : "SUMMARY";
+      currentView = isValidView(h) ? h : "SUMMARY";
+      history.replaceState({ view: currentView }, "", "#" + currentView);
+      renderApp();
+      refreshLatestData(false);
+    })();
+  </script>
+</body>
+</html>
